@@ -1,0 +1,82 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  background: #090a0c;
+  color: #f5f5f7;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+header, footer {
+  width: min(100% - 40px, 1090px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header { padding-block: 23px; border-bottom: 1px solid #292a2f; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: #d5cdfb; }
+.wordmark { font-size: 1.3rem; font-weight: 750; letter-spacing: -.065em; }
+.button {
+  background: #f5f5f7;
+  color: #16171b;
+  padding: .67rem 1rem;
+  border-radius: 100px;
+  font-size: .88rem;
+  font-weight: 650;
+}
+.button:hover { background: #dcd3ff; color: #16171b; }
+main { text-align: center; flex: 1; padding: clamp(33px, 6vh, 76px) 16px 15px; }
+h1 {
+  margin: 0;
+  font-size: clamp(2.65rem, 8vw, 6.1rem);
+  font-weight: 720;
+  letter-spacing: -.075em;
+  line-height: .98;
+}
+main > p { margin: 14px 0 0; color: #b2b3bb; font-size: clamp(1rem, 2.4vw, 1.18rem); }
+.stage {
+  position: relative;
+  width: min(100%, 910px);
+  height: clamp(340px, 55svh, 610px);
+  margin: 10px auto 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  isolation: isolate;
+}
+.stage:focus-visible { outline: 2px solid #b8a7f7; outline-offset: -5px; border-radius: 24px; }
+canvas { width: 100%; height: 100%; position: absolute; inset: 0; display: none; }
+.stage[data-renderer="webgpu"] canvas { display: block; }
+.stage[data-renderer="webgpu"] .fallback { display: none; }
+.fallback {
+  width: auto;
+  height: min(73%, 400px);
+  aspect-ratio: 340 / 460;
+  position: relative;
+  border-radius: 5%;
+  transform: perspective(850px) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg));
+  box-shadow: 0 28px 64px #000b;
+  overflow: hidden;
+}
+.fallback img { width: 100%; height: 100%; display: block; }
+.fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--lx, 50%) var(--ly, 50%), #d6cdffb3, #7b9fff3b 30%, transparent 64%);
+  mix-blend-mode: screen;
+  opacity: var(--light, 0);
+  pointer-events: none;
+}
+.hint { font-size: .89rem; margin: 3px 0 16px; }
+footer { border-top: 1px solid #292a2f; padding-block: 20px; color: #a2a3ac; font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) {
+  .fallback { transform: none; }
+}

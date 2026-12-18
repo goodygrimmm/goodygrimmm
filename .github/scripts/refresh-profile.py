@@ -12,7 +12,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 ASSETS = Path("assets")
-PALETTE = ("#242039", "#4939a3", "#6b54e3", "#a695ff", "#dfd5ff")
+PALETTE = ("#24252e", "#413c72", "#6b60ae", "#aca0e2", "#dfd5ff")
 CALENDAR_QUERY = """
 query ProfileCalendar($login: String!) {
   user(login: $login) {
@@ -62,7 +62,7 @@ def svg_shell(title, height, body, description=""):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="{height}" viewBox="0 0 1160 {height}" role="img" aria-labelledby="title desc">
   <title id="title">{escape(title)}</title>
   <desc id="desc">{escape(description or title)}</desc>
-  <rect x="1" y="1" width="1158" height="{height - 2}" rx="16" fill="#100e1c" stroke="#4c416e"/>
+  <rect x="1" y="1" width="1158" height="{height - 2}" rx="16" fill="#0e1015" stroke="#36373f"/>
   <g font-family="ui-monospace, Consolas, monospace">
 {body}
   </g>
@@ -70,7 +70,7 @@ def svg_shell(title, height, body, description=""):
 '''
 
 
-def label(x, y, text, *, size=16, color="#d6ccf5", anchor="start"):
+def label(x, y, text, *, size=16, color="#d7d4e2", anchor="start"):
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" text-anchor="{anchor}">{escape(text)}</text>'
 
 
@@ -84,7 +84,7 @@ def draw_calendar(calendar):
     spacing = 20
     start_x = 1150 - len(weeks) * spacing
     elements = [
-        label(38, 40, "CONTRIBUTION ACTIVITY", size=20, color="#faf7ff"),
+        label(38, 40, "CONTRIBUTION ACTIVITY", size=20, color="#f3f0e9"),
         label(1122, 40, f"{total:,} contributions / past year", anchor="end"),
     ]
     previous_month = None
@@ -125,15 +125,15 @@ def draw_calendar(calendar):
 
 def draw_achievements(names):
     words = sorted(names, key=str.casefold)
-    elements = [label(38, 37, "PUBLIC ACHIEVEMENTS", size=17, color="#faf7ff")]
+    elements = [label(38, 37, "PUBLIC ACHIEVEMENTS", size=17, color="#f3f0e9")]
     if not words:
         elements.append(label(38, 67, "Open the GitHub achievements page for the current badge list."))
         return svg_shell("Public GitHub achievements", 93, "\n".join(elements))
     for row, start in enumerate(range(0, len(words), 4)):
         for column, name in enumerate(words[start:start + 4]):
             x, y = 38 + column * 275, 62 + row * 44
-            elements.append(f'<rect x="{x}" y="{y}" width="257" height="32" rx="7" fill="#282044"/>')
-            elements.append(label(x + 13, y + 21, name, size=14, color="#e9e2ff"))
+            elements.append(f'<rect x="{x}" y="{y}" width="257" height="32" rx="7" fill="#262338"/>')
+            elements.append(label(x + 13, y + 21, name, size=14, color="#e4d9ff"))
     return svg_shell("Public GitHub achievements", 80 + 44 * ((len(words) + 3) // 4), "\n".join(elements), ", ".join(words))
 
 

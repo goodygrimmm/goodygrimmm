@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive holographic card for Griddle, quotation software for contractors.">
+  <meta name="theme-color" content="#090a0c">
+  <title>Griddle · Holographic Card</title>
+  <link rel="stylesheet" href="./card.css">
+  <script type="module" src="./card.js"></script>
+</head>
+<body>
+  <header>
+    <a class="wordmark" href="https://trygriddle.web.app">Griddle</a>
+    <a class="button" href="https://trygriddle.web.app">Open Griddle <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <h1>Building Griddle.</h1>
+    <p>Quotation software for contractors.</p>
+    <div class="stage" id="stage" tabindex="0" aria-label="Interactive Griddle holographic card" aria-describedby="hint">
+      <canvas id="surface" aria-hidden="true"></canvas>
+      <div id="fallback" class="fallback" aria-hidden="true">
+        <img src="./griddle-card.png" alt="" width="340" height="460" draggable="false">
+      </div>
+    </div>
+    <p class="hint" id="hint">Move, drag, or use the arrow keys to reveal the foil.</p>
+  </main>
+  <footer><a href="https://github.com/goodygrimmm">Jairus Earl Baquiran</a></footer>
+</body>
+</html>
