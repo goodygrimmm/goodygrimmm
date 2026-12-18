@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="93" viewBox="0 0 1160 93" role="img" aria-labelledby="title desc">
+  <title id="title">Public GitHub achievements</title>
+  <desc id="desc">Public GitHub achievements</desc>
+  <rect x="1" y="1" width="1158" height="91" rx="16" fill="#100e1c" stroke="#4c416e"/>
+  <g font-family="ui-monospace, Consolas, monospace">
+<text x="38" y="37" fill="#faf7ff" font-size="17" text-anchor="start">PUBLIC ACHIEVEMENTS</text>
+<text x="38" y="67" fill="#d6ccf5" font-size="16" text-anchor="start">Open the GitHub achievements page for the current badge list.</text>
+  </g>
+</svg>

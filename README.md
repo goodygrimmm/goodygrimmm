@@ -1,22 +1,32 @@
-<h1 align="center">Hi 👋, I'm Jairus Earl</h1>
-<h3 align="center">A Computer Science student from the Philippines.</h3>
+# Jairus Earl Baquiran
 
-<p align="left"> <img src="https://komarev.com/ghpvc/?username=goodygrimmm&label=Profile%20views&color=0e75b6&style=flat" alt="goodygrimmm" /> </p>
+I’m a computer science student at FEU Alabang. I build tools for quoting jobs and studying for exams.
 
-- 🔭 I’m currently working on **The Project Cortex**
+## Building Griddle
 
-- 🌱 I’m currently learning **C++**
+[![Griddle · Animated quotation preview](./griddle-in-motion.gif)](https://trygriddle.web.app)
 
-- 💼 I’m looking to collaborate on **open source projects.**
+**Griddle** helps contractors turn material and labor costs into a client-ready quote. [Open Griddle ↗](https://trygriddle.web.app)
 
-- 📫 How to reach me **baquiranjairus3@gmail.com**
+## Projects and practice
 
+- **[Icarus ↗](https://icarusproject.vercel.app)** · A study tool I use for exam prep, with worked examples and practice questions.
+- **[Forage Midas ↗](https://github.com/goodygrimmm/forage-midas)** · My fork for the JPMorgan Chase Advanced Software Engineering virtual experience in Java.
 
-<p align="left">
-</p>
+## Honors and certification
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://www.w3schools.com/cpp/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/cplusplus/cplusplus-original.svg" alt="cplusplus" width="40" height="40"/> </a> <a href="https://www.figma.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/figma/figma-icon.svg" alt="figma" width="40" height="40"/> </a> <a href="https://www.framer.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/framer/framer-icon.svg" alt="framer" width="40" height="40"/> </a> </p>
+- **IC3 World Championship Qualifier** · Plaque of Recognition, National University, 2025. [FEU portfolio ↗](https://paraverse.feutech.edu.ph/briefcase/profile/jsbaquiran)
+- **Outstanding Performance in the Field of Technology** · Excellence Award, National University, 2025. [FEU portfolio ↗](https://paraverse.feutech.edu.ph/briefcase/profile/jsbaquiran)
+- **FEU Alabang Dean’s List, Silver** · Second term, SY 2025–26. [Credential ↗](https://paraverse.feutech.edu.ph/credentials/verify/EDITH-2604-1613-0943-79FF)
+- **FEU Alabang Dean’s List, Bronze** · First term, SY 2025–26. [Credential ↗](https://paraverse.feutech.edu.ph/credentials/verify/EDITH-2602-1813-3404-53EB)
+- **IC3 Digital Literacy Certification GS6 Level 3** · Certiport, 2025. [Credly badge ↗](https://www.credly.com/badges/3d363a4a-f69f-4f78-9578-1fe694ad84ff/public_url)
 
+## GitHub activity
 
+[![Animated GitHub contribution calendar](./assets/contributions.svg)](https://github.com/goodygrimmm#contributions)
 
+[![Public GitHub achievements](./assets/achievements.svg)](https://github.com/goodygrimmm?tab=achievements)
+
+**Tools I use** · Java, C++, Python, Firebase, Vercel, Figma, Framer
+
+[Email me ↗](mailto:baquiranjairus3@gmail.com)
