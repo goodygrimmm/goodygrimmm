@@ -88,7 +88,7 @@ async function initGpu(signal, onLost) {
         { binding: 2, resource: device.createSampler({ magFilter: "linear", minFilter: "linear" }) },
       ],
     });
-    context.configure({ device, format, alphaMode: "opaque" });
+    context.configure({ device, format, alphaMode: "premultiplied" });
     device.lost.then(info => {
       if (!signal.aborted && info.reason !== "destroyed") onLost();
     });
@@ -106,7 +106,7 @@ async function initGpu(signal, onLost) {
         const pass = encoder.beginRenderPass({
           colorAttachments: [{
             view: context.getCurrentTexture().createView(),
-            clearValue: { r: 0, g: 0, b: 0, a: 1 },
+            clearValue: { r: 0, g: 0, b: 0, a: 0 },
             loadOp: "clear",
             storeOp: "store",
           }],

@@ -12,7 +12,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 ASSETS = Path("assets")
-PALETTE = ("#24252e", "#413c72", "#6b60ae", "#aca0e2", "#dfd5ff")
+PALETTE = ("#dcd8e9", "#9c94ea", "#746ae1", "#4839dd", "#1409d0")
 CALENDAR_QUERY = """
 query ProfileCalendar($login: String!) {
   user(login: $login) {
@@ -62,78 +62,109 @@ def svg_shell(title, height, body, description=""):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="{height}" viewBox="0 0 1160 {height}" role="img" aria-labelledby="title desc">
   <title id="title">{escape(title)}</title>
   <desc id="desc">{escape(description or title)}</desc>
-  <rect x="1" y="1" width="1158" height="{height - 2}" rx="16" fill="#0e1015" stroke="#36373f"/>
-  <g font-family="ui-monospace, Consolas, monospace">
+  <rect x="1" y="1" width="1158" height="{height - 2}" fill="#f7f6f2" stroke="#d8d6cf"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">
 {body}
   </g>
 </svg>
 '''
 
 
-def label(x, y, text, *, size=16, color="#d7d4e2", anchor="start"):
+def label(x, y, text, *, size=16, color="#55534e", anchor="start"):
     return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" text-anchor="{anchor}">{escape(text)}</text>'
 
 
-def draw_calendar(calendar):
+def draw_calendar(calendar, badge_names=()):
     weeks = calendar["weeks"]
-    if not 1 <= len(weeks) <= 54 or not any(week["contributionDays"] for week in weeks):
+    days = [d for week in weeks for d in week["contributionDays"]]
+    if not 1 <= len(weeks) <= 54 or not days:
         raise ValueError("GitHub returned an incomplete contribution calendar")
-    counts = [d["contributionCount"] for w in weeks for d in w["contributionDays"] if d["contributionCount"] > 0]
-    maximum = max(counts, default=0)
+    maximum = max(d["contributionCount"] for d in days)
+    active_days = sum(d["contributionCount"] > 0 for d in days)
     total = calendar["totalContributions"]
-    spacing = 20
-    start_x = 1150 - len(weeks) * spacing
-    elements = [
-        label(38, 40, "CONTRIBUTION ACTIVITY", size=20, color="#f3f0e9"),
-        label(1122, 40, f"{total:,} contributions / past year", anchor="end"),
-    ]
+    spacing = 18
+    start_x = 81 + (54 - len(weeks)) * spacing
+    last_x = start_x + (len(weeks) - 1) * spacing
+    elements = [label(54, 52, "GitHub activity", size=29, color="#0a0a0a")]
+    elements.append(label(1106, 49, "PUBLIC · PAST YEAR", size=15, anchor="end"))
+    for x, number, title in [
+        (56, total, "Contributions"), (390, active_days, "Active days"), (724, maximum, "Most in a day"),
+    ]:
+        elements.append(label(x, 108, f"{number:,}", size=53, color="#0a0a0a"))
+        elements.append(label(x, 133, title, size=19, color="#55534e"))
+    elements.append('<path d="M55 152H1105" stroke="#d8d6cf"/>')
+    nodes = []
+    months = []
     previous_month = None
-    next_month_label = 0
+    next_label_column = 0
     for column, week in enumerate(weeks):
-        x = start_x + column * spacing
         for entry in week["contributionDays"]:
             day = date.fromisoformat(entry["date"])
             count = entry["contributionCount"]
-            if day.month != previous_month:
-                if column >= next_month_label and x <= 1108:
-                    elements.append(label(x, 74, day.strftime("%b"), size=14))
-                    next_month_label = column + 3
-                previous_month = day.month
             row = (day.weekday() + 1) % 7
+            x = start_x + column * spacing - row * 3
+            y = 211 + row * 15
+            if day.month != previous_month:
+                if column >= next_label_column and x < 1090:
+                    months.append(label(start_x + column * spacing, 182, day.strftime("%b"), size=15, color="#55534e"))
+                    next_label_column = column + 3
+                previous_month = day.month
             level = 0 if count == 0 else 1 + (count - 1) * 3 // max(1, maximum - 1)
-            elements.append(f'<rect x="{x}" y="{89 + row * spacing}" width="15" height="15" rx="3" fill="{PALETTE[level]}"><title>{day.isoformat()} · {count} contributions</title></rect>')
+            nodes.append((row, column, x, y, day, count, level))
+    elements.extend(months)
+    for row, column, x, y, day, count, level in sorted(nodes):
+        lift = 0 if not count else 4 + level * 3
+        top = y - lift
+        if lift:
+            elements.append(f'<path d="M{x-3},{top+10}h14v{lift}h-14z" fill="#4036a9"/><path d="M{x+11},{top+10}l3,-10v{lift}l-3,10z" fill="#695fd2"/>')
+        opacity = ".92" if level else ".76"
+        elements.append(f'<path d="M{x},{top}h14l-3,10h-14z" fill="{PALETTE[level]}" opacity="{opacity}"><title>{day.isoformat()} · {count} contributions</title></path>')
+        if count:
+            delay = .12 + column / max(1, len(weeks) - 1) * 2.2
+            elements.append(f'<path class="spark" style="animation-delay:{delay:.3f}s" d="M{x},{top}h14l-3,10h-14z" fill="#d9d4ff" opacity="0"/>')
+    elements.append(f'<path class="sweep" d="M{start_x},196l-18,121h60l18,-121z" fill="url(#scanner)" opacity="0"/>')
     for index, color in enumerate(PALETTE):
-        elements.append(f'<rect x="{995 + index * 17}" y="251" width="12" height="12" rx="2" fill="{color}"/>')
+        elements.append(f'<rect x="{976 + index * 17}" y="348" width="12" height="12" rx="2" fill="{color}"/>')
     elements.extend([
-        label(38, 262, "PUBLIC GITHUB ACTIVITY", size=14),
-        label(981, 262, "Less", size=13, anchor="end"),
-        label(1122, 262, "More", size=13, anchor="end"),
-        f'<rect class="scan" x="{start_x}" y="87" width="56" height="139" rx="6" fill="url(#light)" opacity="0"/>',
+        label(50, 358, "DAILY CONTRIBUTIONS", size=15, color="#55534e"),
+        label(967, 358, "Less", size=14, anchor="end"),
+        label(1102, 358, "More", size=14, anchor="end"),
     ])
-    rendered = svg_shell("GitHub contribution calendar", 284, "\n".join(elements), f"{total:,} contributions in the past year. Open the profile for the contribution history.")
+    names = ", ".join(sorted(badge_names, key=str.casefold))
+    height = 390
+    if names:
+        elements.append(label(50, 389, "GitHub badges · " + names, size=16, color="#1409d0"))
+        height = 419
+    description = f"{total:,} public contributions across {active_days} active days. Highest day: {maximum}."
+    if names:
+        description += " Public GitHub badges: " + names + "."
+    rendered = svg_shell("Animated GitHub contribution calendar", height, "\n".join(elements), description)
+    travel = last_x - start_x + 18
     effects = f'''
-    <defs>
-      <linearGradient id="light"><stop stop-color="#dfd5ff" stop-opacity="0"/><stop offset="0.76" stop-color="#dfd5ff" stop-opacity="0.47"/><stop offset="1" stop-color="#dfd5ff" stop-opacity="0"/></linearGradient>
-    </defs>
-    <style>
-      .scan {{ animation: sweep 3.5s ease-in-out 1 both; }}
-      @keyframes sweep {{ 0% {{ opacity:0; transform:translateX(-56px); }} 12%, 86% {{ opacity:1; }} 100% {{ opacity:0; transform:translateX({len(weeks) * spacing - 40}px); }} }}
-      @media (prefers-reduced-motion: reduce) {{ .scan {{ animation:none; }} }}
-    </style>'''
+  <defs>
+    <linearGradient id="scanner"><stop stop-color="#9086e7" stop-opacity="0"/><stop offset=".62" stop-color="#1409d0" stop-opacity=".33"/><stop offset="1" stop-color="#1409d0" stop-opacity="0"/></linearGradient>
+  </defs>
+  <style>
+    .sweep {{ animation: traverse 2.55s ease-out 1 both; }}
+    .spark {{ animation: flare .85s ease-out 1 both; }}
+    @keyframes traverse {{ 0% {{ opacity:0; transform:translateX(-45px); }} 11%, 80% {{ opacity:1; }} 100% {{ opacity:0; transform:translateX({travel}px); }} }}
+    @keyframes flare {{ 0%,100% {{ opacity:0; }} 35% {{ opacity:.88; }} }}
+    @media (prefers-reduced-motion: reduce) {{ .sweep, .spark {{ animation:none; }} }}
+  </style>'''
     return rendered.replace("  <rect", effects + "\n  <rect", 1)
 
 
 def draw_achievements(names):
     words = sorted(names, key=str.casefold)
-    elements = [label(38, 37, "PUBLIC ACHIEVEMENTS", size=17, color="#f3f0e9")]
+    elements = [label(38, 37, "PUBLIC ACHIEVEMENTS", size=17, color="#0a0a0a")]
     if not words:
         elements.append(label(38, 67, "Open the GitHub achievements page for the current badge list."))
         return svg_shell("Public GitHub achievements", 93, "\n".join(elements))
     for row, start in enumerate(range(0, len(words), 4)):
         for column, name in enumerate(words[start:start + 4]):
             x, y = 38 + column * 275, 62 + row * 44
-            elements.append(f'<rect x="{x}" y="{y}" width="257" height="32" rx="7" fill="#262338"/>')
-            elements.append(label(x + 13, y + 21, name, size=14, color="#e4d9ff"))
+            elements.append(f'<rect x="{x}" y="{y}" width="257" height="32" rx="7" fill="#e8e6fa"/>')
+            elements.append(label(x + 13, y + 21, name, size=14, color="#1409d0"))
     return svg_shell("Public GitHub achievements", 80 + 44 * ((len(words) + 3) // 4), "\n".join(elements), ", ".join(words))
 
 
@@ -148,11 +179,9 @@ def main():
         raise RuntimeError("GitHub GraphQL returned errors: " + "; ".join(e["message"] for e in result["errors"]))
     calendar = result["data"]["user"]["contributionsCollection"]["contributionCalendar"]
     ASSETS.mkdir(exist_ok=True)
-    (ASSETS / "contributions.svg").write_text(draw_calendar(calendar), encoding="utf-8")
-
+    achievements = Achievements()
     try:
         public_page = fetch("https://github.com/" + quote(login, safe="") + "?tab=achievements")
-        achievements = Achievements()
         achievements.feed(public_page)
         image = draw_achievements(achievements.names.values())
         (ASSETS / "achievements.svg").write_text(image, encoding="utf-8")
@@ -160,6 +189,7 @@ def main():
             print("No recognizable public achievement badges returned. See the linked GitHub tab.", file=sys.stderr)
     except (OSError, UnicodeError) as error:
         print(f"Could not refresh achievements: {error}", file=sys.stderr)
+    (ASSETS / "contributions.svg").write_text(draw_calendar(calendar, achievements.names.values()), encoding="utf-8")
 
 
 if __name__ == "__main__":

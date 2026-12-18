@@ -128,11 +128,6 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let edge = roundedBox(p, vec2f(0.64, 0.91), 0.055);
   let silhouette = 1.0 - smoothstep(-aa, aa, edge);
 
-  let halo = exp(-dot(screen, screen) * 0.8);
-  var background = vec3f(0.027, 0.031, 0.038) + 0.009 * halo;
-  let shadow = exp(-max(roundedBox(screen - vec2f(0.025, 0.06), vec2f(0.63, 0.9), 0.055), 0.0) * 22.0);
-  background *= 1.0 - 0.7 * shadow;
-
   // Matte graphite remains dark; only the cursor's grazing light reveals the foil.
   let hover = clamp(params.hover, 0.0, 1.0);
   let lightCenter = params.pointer * vec2f(0.64, 0.91);
@@ -201,7 +196,7 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
     + foilFractal.coverage * inside * (innerPearl + echoDiffraction * 0.2)) * reveal * 0.22;
   let foilTint = outerPearl * 0.8 + vec3f(0.2) + outerDiffraction * 0.15;
   color += artwork.b * foilTint * hover * (0.12 + light * 0.5);
-  color += innerPearl * inside * (0.05 + hover * 0.14 + light * 0.30);
+  color += innerPearl * inside * (0.11 + hover * 0.22 + light * 0.42);
 
   // Sparse microdots and registration ticks emerge in the surrounding foil.
   let grid = (fract((p + 1.0) * 20.0) - 0.5) / 20.0;
@@ -222,5 +217,6 @@ fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   let rim = stroke(edge + 0.002, 0.0008, aa * 0.7);
   let rimLight = pow(max(0.0, 1.0 - length(delta) * 0.65), 3.0) * hover;
   color = mix(color, vec3f(0.25, 0.28, 0.32) + (outerPearl * 0.7 + tint * 0.3) * rimLight * 0.6, rim);
-  return vec4f(mix(background, color, silhouette), 1);
+  let display = pow(max(color, vec3f(0.0)), vec3f(0.87));
+  return vec4f(display * silhouette, silhouette);
 }
